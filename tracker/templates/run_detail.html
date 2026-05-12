@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="band">
+    <div class="panel wide">
+      <h2>Run Detail</h2>
+      <div class="stats-grid">
+        <div>
+          <span class="label">Date</span>
+          <strong>{{ run.start_time[:19].replace('T', ' ') }}</strong>
+        </div>
+        <div>
+          <span class="label">Distance</span>
+          <strong>{{ format_distance(run.distance_m) }}</strong>
+        </div>
+        <div>
+          <span class="label">Elapsed</span>
+          <strong>{{ format_duration(run.elapsed_time_sec) }}</strong>
+        </div>
+        <div>
+          <span class="label">Moving</span>
+          <strong>{{ format_duration(run.moving_time_sec) }}</strong>
+        </div>
+        <div>
+          <span class="label">Avg pace</span>
+          <strong>{{ format_pace(run.avg_pace_sec_per_km) }}</strong>
+        </div>
+        <div>
+          <span class="label">Moving pace</span>
+          <strong>{{ format_pace(run.moving_pace_sec_per_km) }}</strong>
+        </div>
+        <div>
+          <span class="label">Elevation gain</span>
+          <strong>{{ format_optional(run.total_ascent_m, "m") }}</strong>
+        </div>
+        <div>
+          <span class="label">Elevation loss</span>
+          <strong>{{ format_optional(run.total_descent_m, "m") }}</strong>
+        </div>
+        <div>
+          <span class="label">Cadence</span>
+          <strong>{{ format_optional(run.cadence_spm, "spm") }}</strong>
+        </div>
+        <div>
+          <span class="label">Heart rate</span>
+          <strong>{% if run.heart_rate_available %}{{ format_optional(run.heart_rate_bpm, "bpm") }}{% else %}unavailable{% endif %}</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="panel">
+      <h2>Pace Zones</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Zone</th>
+            <th>Pace band</th>
+            <th>Time</th>
+            <th>% moving time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for zone in run.zone_results %}
+            <tr>
+              <td>Z{{ zone.zone }}</td>
+              <td>{{ run.zone_profile.labels[loop.index0] }}</td>
+              <td>{{ format_duration(zone.seconds) }}</td>
+              <td>{{ "%.1f"|format(zone.percent) }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>1 km Splits</h2>
+      {% if run.splits %}
+        <table>
+          <thead>
+            <tr>
+              <th>Split</th>
+              <th>Pace</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for split in run.splits %}
+              <tr>
+                <td>{{ split.split_km }} km</td>
+                <td>{{ format_pace(split.pace_sec_per_km) }}</td>
+                <td>{{ format_duration(split.duration_sec) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="muted">Split stddev: {{ format_duration(run.metrics.split_metrics.split_stddev_sec) }} | Split range: {{ format_duration(run.metrics.split_metrics.split_range_sec) }}</p>
+      {% else %}
+        <p class="muted">Not enough distance data for 1 km splits.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
